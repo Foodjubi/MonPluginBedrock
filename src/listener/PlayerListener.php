@@ -1,0 +1,31 @@
+<?php
+
+namespace monplugin\listener;
+use monplugin\healstick\HealStick;
+use pocketmine\event\Listener;
+use pocketmine\event\player\PlayerItemUseEvent;
+use pocketmine\event\player\PlayerJoinEvent;
+use pocketmine\utils\TextFormat;
+use function monplugin\OnItemUse;
+
+class PlayerListener implements Listener{
+
+    private HealStick $healStick;
+
+    public function __construct(HealStick $healStick){
+        $this->healStick = $healStick;
+    }
+
+    public function onJoin(PlayerJoinEvent $event): void{
+        $player = $event->getPlayer();
+        $name = $player->getName();
+
+        $this->getServer()->broadcastMessage(TextFormat::GOLD . 'Bienvenue ' . TextFormat::RED . $name . TextFormat::GOLD . ' sur le server !!');
+        $player->sendMessage(TextFormat::GOLD . 'Bienvenue ' . TextFormat::RED . $name . TextFormat::GOLD . ' à toi !!!');
+    }
+
+    public function onItemUse(PlayerItemUseEvent $event): void{
+        $this->healStick->heal($event->getPlayer(), $event->getItem());
+    }
+
+}
