@@ -23,7 +23,7 @@ use pocketmine\world\biome\HellBiome;
 use pocketmine\world\sound\XpCollectSound;
 use pocketmine\world\particle\HappyVillagerParticle;
 use pocketmine\scheduler\ClosureTask;
-use monplugin\command\ModeCommand;
+use monplugin\command\ModeCommande;
 
 /**
  * Classe principale : PocketMine la cree au chargement du plugin.
@@ -33,7 +33,7 @@ final class Main extends PluginBase implements Listener{
     private SalutCommand $salutCommand;
     private HealStickCommand $healStickCommand;
 
-    private ModeCommand $modeCommand;
+    private ModeCommande $modeCommande;
 
 
 	/** Appele une fois quand le serveur active le plugin. */
@@ -48,7 +48,7 @@ final class Main extends PluginBase implements Listener{
 
         $this->salutCommand = new SalutCommand();
 
-        $this->modeCommand = new ModeCommand();
+        $this->modeCommande = new ModeCommande();
 	}
     public function onCommand(CommandSender $sender, Command $command, string $label, array $args): bool{
 
@@ -61,7 +61,7 @@ final class Main extends PluginBase implements Listener{
             return $this->healStickCommand->execute($sender);
         }
         if($command->getName() === "mode"){
-            return $this->modeCommand->execute($sender);
+            return $this->modeCommande->execute($sender);
         }
 
         return false;

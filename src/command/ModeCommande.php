@@ -13,7 +13,6 @@ use pocketmine\player\Player;
 use pocketmine\block\VanillaBlocks;
 use pocketmine\block\utils\DyeColor;
 
-
 class ModeCommande {
 
     private const PERMISSION = "monplugin.command.mode";
@@ -27,9 +26,11 @@ class ModeCommande {
     public function execute(CommandSender $sender) : bool {
         if(!$sender instanceof Player){
             $sender->sendMessage("Cette commande se fait en jeu");
+            return true;
         }
-        if($sender->hasPermission(self::PERMISSION)){
+        if(!$sender->hasPermission(self::PERMISSION)){
             $sender->sendMessage("§cTu n'as pas la perm d'utiliser cette commande");
+            return true;
         }
 
         $menu = $this->createMenu();
@@ -43,21 +44,19 @@ class ModeCommande {
 
     private function createMenu() : InvMenu{
         $menu = InvMenu::create(InvMenu::TYPE_DOUBLE_CHEST);
-        $menu->setClickable(false);
         $menu->setName("§6Choisis ton mode de jeu");
         $inventaire = $menu->getInventory();
-        for($i = 0; $i < $inventaire->getCount(); $i++){
-            if($i === 20){
-                $inventaire->setItem(20, VanillaItems::IRON_SWORD()->setCustomName("§aSurvie"));
-            }
-            elseif ($i === 22){
-                $inventaire->setItem(22, VanillaItems::DIAMOND()->setCustomName("§bCréatif"));
-            }
-            elseif ($i === 24){
-                $inventaire->setItem(24, VanillaItems::BOOK()->setCustomName("§eSpectateur"));
-            }
-            $inventaire->setIntem($i, VanillaBlocks::STAINED_GLASS_PANE()->setColor(DyeColor::BLACK)->asItem()->setCustomName(" "));
+        for($i = 0; $i < $inventaire->getSize(); $i++){
+            $inventaire->setItem($i, VanillaBlocks::STAINED_GLASS_PANE()->setColor(DyeColor::BLACK)->asItem()->setCustomName(" "));
         }
+        $inventaire->setItem(20, VanillaItems::IRON_SWORD()->setCustomName("§aSurvie")
+        );
+
+        $inventaire->setItem(22, VanillaItems::DIAMOND()->setCustomName("§bCréatif")
+        );
+
+        $inventaire->setItem(24, VanillaItems::BOOK()->setCustomName("§eSpectateur")
+        );
         $menu->setListener(InvMenu::readonly(function(DeterministicInvMenuTransaction $click) use ($menu) : void{
             $action = $click->getAction();
             if($action->getInventory() !== $menu->getInventory()){
@@ -69,7 +68,7 @@ class ModeCommande {
             }
 
             $click->then(function(Player $player) use ($menu, $case) : void{
-                if($player->isConnected()){
+                if(!$player->isConnected()){
                     return;
                 }
                 if(!$player->hasPermission(self::PERMISSION)){
@@ -92,10 +91,10 @@ class ModeCommande {
 
                 $player->removeCurrentWindow();
                 if($player->getGamemode() === $mode){
-                    $player->sendMessage("§eTu es déjâ en mode ${name}}.");
+                    $player->sendMessage("§eTu es déjà en mode " . $name . ".");
                 }
                 if($player->setGamemode($mode)){
-                    $player->sendMessage("§aMode de jeu : ${name}");
+                    $player->sendMessage("§aMode de jeu : " . $name);
                 }else{
                     $player->sendMessage("§cLe changement de mode a été refusé");
                 }
