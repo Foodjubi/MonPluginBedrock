@@ -8,3 +8,11 @@ main: monplugin\Main
 # Le namespace "monplugin" correspond directement au dossier src/
 # (donc src/Main.php = monplugin\Main).
 src-namespace-prefix: monplugin
+commands:
+  salut:
+    description: Dit bonjour au joueur
+    usage: /salut
+    permission: monplugin.command.salut
+permissions:
+  monplugin.command.salut:
+    default: true
