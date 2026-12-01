@@ -13,6 +13,12 @@ commands:
     description: Dit bonjour au joueur
     usage: /salut
     permission: monplugin.command.salut
+  healstick:
+    description: Donne un HealStick
+    usage: /healstick
+    permission: monplugin.command.healstick
 permissions:
   monplugin.command.salut:
+    default: true
+  monplugin.command.healstick:
     default: true
