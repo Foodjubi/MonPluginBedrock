@@ -14,9 +14,7 @@ use function monplugin\playHealEffects;
 
 class HealStick{
 
-    private const TAG_NAME = "healstick";
-    private const HEAL_AMOUNT = 6;
-    private const COOLDOWN_SECOND = 5;
+    private const TAG_NAME = "monplugin_healstick";
 
     private PluginBase $plugin;
 
@@ -45,6 +43,9 @@ class HealStick{
         if($item->getNamedTag()->getByte("monplugin_healstick", 0) !== 1){
             return;
         }
+        if($item->getNamedTag()->getByte(self::TAG_NAME, 0) !== 1){
+            return;
+        }
 
         $id = $player->getUniqueId()->toString();
         $now = microtime(true);
@@ -69,7 +70,7 @@ class HealStick{
             $player->getPosition(), new XpCollectSound()
         );
         for ($step = 0; $step < 10; $step++) {
-            $this->getScheduler()->scheduleDelayedTask(
+            $this->plugin->getScheduler()->scheduleDelayedTask(
                 new ClosureTask(function() use ($player, $step): void {
                     if (!$player->isConnected() || !$player->isAlive()) {
                         return;

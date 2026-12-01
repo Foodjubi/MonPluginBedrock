@@ -17,8 +17,14 @@ commands:
     description: Donne un HealStick
     usage: /healstick
     permission: monplugin.command.healstick
+  mode:
+    description: Changer le mode de jeux du joueur
+    usage: /mode
+    permission: monplugin.command.mode
 permissions:
   monplugin.command.salut:
     default: true
   monplugin.command.healstick:
     default: true
+  monplugin.command.mode:
+    default: op

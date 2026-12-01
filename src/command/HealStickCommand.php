@@ -10,7 +10,7 @@ class HealStickCommand{
 
     private HealStick $healStick;
 
-    public function __construct(){
+    public function __construct(HealStick $healStick){
         $this->healStick = $healStick;
     }
 
@@ -20,13 +20,8 @@ class HealStickCommand{
             return true;
         }
 
-        $stick = VanillaItems::STICK();
-        $stick->setCustomName(TextFormat::GREEN . "Healstick");
+        $stick = $this->healStick->createItem();
 
-        $tag = $stick->getNamedTag();
-        $tag->setByte("monplugin_healstick", 1);
-
-        $stick->setNamedTag($tag);
         if(!$sender->getInventory()->canAddItem($stick)){
             $sender->sendMessage(TextFormat::RED . "Inventaire plein !");
             return true;

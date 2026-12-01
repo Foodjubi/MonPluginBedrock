@@ -1,0 +1,20 @@
+rewards:
+  coal_ore: {label: "Charbon", chance: 12}
+  deepslate_coal_ore: {label: "Charbon des abîmes", chance: 6}
+  copper_ore: {label: "Cuivre", chance: 12}
+  deepslate_copper_ore: {label: "Cuivre des abîmes", chance: 6}
+  iron_ore: {label: "Fer", chance: 12}
+  deepslate_iron_ore: {label: "Fer des abîmes", chance: 6}
+  gold_ore: {label: "Or", chance: 8}
+  deepslate_gold_ore: {label: "Or des abîmes", chance: 4}
+  redstone_ore: {label: "Redstone", chance: 8}
+  deepslate_redstone_ore: {label: "Redstone des abîmes", chance: 4}
+  lapis_ore: {label: "Lapis-lazuli", chance: 6}
+  deepslate_lapis_lazuli_ore: {label: "Lapis-lazuli des abîmes", chance: 3}
+  diamond_ore: {label: "Diamant", chance: 4}
+  deepslate_diamond_ore: {label: "Diamant des abîmes", chance: 2}
+  emerald_ore: {label: "Émeraude", chance: 2}
+  deepslate_emerald_ore: {label: "Émeraude des abîmes", chance: 1}
+  quartz_ore: {label: "Quartz du Nether", chance: 2}
+  nether_gold_ore: {label: "Or du Nether", chance: 1}
+  ancient_debris: {label: "Débris antiques", chance: 1}
