@@ -1,0 +1,10 @@
+# Fiche d'identite du plugin : PocketMine la lit avant de charger le code.
+name: MonPlugin
+version: 1.0.0
+# Version de l'API PocketMine visee (5.x).
+api: 5.0.0
+# Classe principale = namespace + nom de classe.
+main: monplugin\Main
+# Le namespace "monplugin" correspond directement au dossier src/
+# (donc src/Main.php = monplugin\Main).
+src-namespace-prefix: monplugin
