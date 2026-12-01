@@ -6,12 +6,13 @@ namespace monplugin;
 
 use pocketmine\plugin\PluginBase;
 use pocketmine\event\Listener;
-use pocketmine\event\PlayerJoinEvent;
+use pocketmine\event\player\PlayerJoinEvent;
+use pocketmine\utils\TextFormat;
 
 /**
  * Classe principale : PocketMine la cree au chargement du plugin.
  */
-final class Main extends PluginBase {
+final class Main extends PluginBase implements Listener{
 
 	/** Appele une fois quand le serveur active le plugin. */
 	protected function onEnable() : void {
@@ -23,8 +24,8 @@ final class Main extends PluginBase {
         $player = $event->getPlayer();
         $name = $player->getName();
 
-        $this->getServer()->broadcastMessage("Bienvenue &c$name sur le server !!");
-        $player.sendMessage("Bienvenue &c$name à toi !!");
+        $this->getServer()->broadcastMessage(TextFormat::GOLD . 'Bienvenue ' . TextFormat::RED . $name . TextFormat::GOLD . ' sur le server !!');
+        $player->sendMessage(TextFormat::GOLD . 'Bienvenue ' . TextFormat::RED . $name . TextFormat::GOLD . ' à toi !!!');
     }
 
 	/** Appele quand le serveur s'arrete (commande stop). */
