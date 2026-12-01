@@ -15,6 +15,9 @@ use pocketmine\item\VanillaItems;
 use pocketmine\event\player\PlayerInteractEvent;
 use pocketmine\event\player\PlayerItemUseEvent;
 use pocketmine\item\Item;
+use pocketmine\world\sound\XpCollectSound;
+use pocketmine\world\particle\HappyVillagerParticle;
+use pocketmine\scheduler\ClosureTask;
 
 
 /**
@@ -60,6 +63,7 @@ final class Main extends PluginBase implements Listener{
             $stick->setNamedTag($tag);
             if(!$sender->getInventory()->canAddItem($stick)){
                 $sender->sendMessage(TextFormat::RED . "Inventaire plein !");
+                return true;
             }
 
             $sender->getInventory()->addItem($stick);
@@ -82,13 +86,39 @@ final class Main extends PluginBase implements Listener{
             $player->sendMessage("Attends " . ceil($next - $now) . " s.");
             return;
         }
-        if($player->getHealth(min($player->getHealth() >= $player->getMaxHealth()))) {
+        if($player->getHealth() >= $player->getMaxHealth()) {
             $player->sendMessage("Ta vie est deja pleine");
+            return;
         }
 
-        $player->setHealth(min($player->getHealth() >= $player->getMaxHealth()), true);
+        $player->setHealth(min($player->getHealth() +6, $player->getMaxHealth()));
         $this->healCooldowns[$id] = $now + 5;
+        $this->playHealEffects($player);
         $player->sendMessage(TextFormat::GREEN . "Soin effectué avec succès !");
+    }
+
+    private function playHealEffects(Player $player): void {
+        $player->getWorld()->addSound(
+            $player->getPosition(), new XpCollectSound()
+        );
+        for ($step = 0; $step < 10; $step++) {
+            $this->getScheduler()->scheduleDelayedTask(
+                new ClosureTask(function() use ($player, $step): void {
+                    if (!$player->isConnected() || !$player->isAlive()) {
+                        return;
+                    }
+                    $angle = $step * 0.75;
+                    $pos = $player->getPosition()->add(
+                        cos($angle) * 0.8,
+                        0.3 + $step * 0.16,
+                        sin($angle) * 0.8
+                    );
+                    $player->getWorld()->addParticle(
+                        $pos, new HappyVillagerParticle()
+                    );
+                }), $step * 2 + 1
+            );
+        }
     }
 
     public function OnItemUse(PlayerItemUseEvent $event): void{
