@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace monplugin;
 
+
 use monplugin\command\CustomItemCommand;
 use monplugin\command\HealStickCommand;
 use monplugin\command\SalutCommand;
@@ -29,6 +30,7 @@ use pocketmine\world\particle\HappyVillagerParticle;
 use pocketmine\scheduler\ClosureTask;
 use monplugin\command\ModeCommande;
 use monplugin\libs\invmenu\InvMenuHandler;
+use monplugin\items\VibraniumPickaxe;
 /**
  * Classe principale : PocketMine la cree au chargement du plugin.
  */
@@ -39,6 +41,7 @@ final class Main extends PluginBase implements Listener{
 
     private ModeCommande $modeCommande;
 
+    private CustomItemCommand $customItemCommand;
 
 	/** Appele une fois quand le serveur active le plugin. */
 	protected function onEnable() : void {
@@ -55,6 +58,7 @@ final class Main extends PluginBase implements Listener{
 
         $registry->register($healStick);
         $registry->register(new PocketAdminWeather($weatherManager));
+        $registry->register(new VibraniumPickaxe());
 
         $this->salutCommand = new SalutCommand();
         $this->healStickCommand = new HealStickCommand($healStick);

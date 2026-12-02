@@ -53,8 +53,8 @@ class PocketAdminWeather extends CustomItem{
         }
 
         $inventory->setItem(20, VanillaItems::GLOWSTONE_DUST()->setCustomName("§eSoleil"));
-        $inventory->setItem(20, VanillaItems::WATER_BUCKET()->setCustomName("§bPluie"));
-        $inventory->setItem(20, VanillaItems::AMETHYST_SHARD()->setCustomName("§dOrage Visuel"));
+        $inventory->setItem(22, VanillaItems::WATER_BUCKET()->setCustomName("§bPluie"));
+        $inventory->setItem(24, VanillaItems::AMETHYST_SHARD()->setCustomName("§dOrage Visuel"));
 
         $menu->setListener(InvMenu::readonly(
             function(DeterministicInvMenuTransaction $click) use ($menu, $world) : void{
@@ -79,10 +79,12 @@ class PocketAdminWeather extends CustomItem{
                         return;
                     }
 
-                    if($player->getCurrentWindow() !== $menu->getWindow()){
+                    if($player->getCurrentWindow() !== $menu->getInventory()){
                         return;
                     }
-
+                    if($player->getWorld() !== $world){
+                        return;
+                    }
                     if($slot === 20){
                         $weather = WeatherManager::CLEAR;
                     }elseif ($slot === 22){

@@ -39,10 +39,20 @@ final class WeatherManager
         }
 
         $weather = $this->getWeather($player->getWorld());
-        $rain = $weather !== self::RAIN;
+
+        $rain = $weather !== self::CLEAR;
         $thunder = $weather === self::THUNDER;
+
         $session = $player->getNetworkSession();
 
+        // Démarrer ou arrêter la pluie.
+        $session->sendDataPacket(LevelEventPacket::create(
+            $rain ? LevelEvent::START_RAIN : LevelEvent::STOP_RAIN,
+            $rain ? 65535 : 0,
+            null
+        ));
+
+        // Démarrer ou arrêter l'orage visuel.
         $session->sendDataPacket(LevelEventPacket::create(
             $thunder ? LevelEvent::START_THUNDER : LevelEvent::STOP_THUNDER,
             $thunder ? 65535 : 0,

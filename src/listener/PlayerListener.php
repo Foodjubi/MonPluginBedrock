@@ -1,5 +1,6 @@
 <?php
 
+
 namespace monplugin\listener;
 use monplugin\healstick\HealStick;
 use monplugin\items\CustomItemRegistry;
@@ -8,10 +9,11 @@ use pocketmine\event\player\PlayerItemUseEvent;
 use pocketmine\event\player\PlayerJoinEvent;
 use pocketmine\utils\TextFormat;
 use function monplugin\OnItemUse;
+use pocketmine\event\player\PlayerInteractEvent;
 
 class PlayerListener implements Listener{
 
-    private HealStick $healStick;
+    private CustomItemRegistry $registry;
 
     public function __construct(CustomItemRegistry $registry){
         $this->registry = $registry;
