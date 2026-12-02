@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace monplugin;
 
+use monplugin\command\CustomItemCommand;
 use monplugin\command\HealStickCommand;
 use monplugin\command\SalutCommand;
 use monplugin\healstick\HealStick;
+use monplugin\items\CustomItemRegistry;
 use monplugin\listener\PlayerListener;
+use monplugin\PocketAdminWeather\PocketAdminWeather;
+use monplugin\PocketAdminWeather\WeatherManager;
 use pocketmine\plugin\PluginBase;
 use pocketmine\event\Listener;
 use pocketmine\event\player\PlayerJoinEvent;
@@ -41,16 +45,36 @@ final class Main extends PluginBase implements Listener{
 		$this->getLogger()->info("MonPlugin est activé ! en mode test !");
         $this->getServer()->getPluginManager()->registerEvents($this, $this);
 
+        if(!InvMenuHandler::isRegistered()){
+            InvMenuHandler::register($this);
+        }
 
-        $healStick = new HealStick($this);
-        $this->getServer()->getPluginManager()->registerEvents(new PlayerListener($healStick), $this);
-        $this->healStickCommand  = new HealStickCommand($healStick);
+        $weatherManager = new WeatherManager();
+        $registry = new CustomItemRegistry();
+        $healStick = new HealStick();
+
+        $registry->register($healStick);
+        $registry->register(new PocketAdminWeather($weatherManager));
 
         $this->salutCommand = new SalutCommand();
-
+        $this->healStickCommand = new HealStickCommand();
         $this->modeCommande = new ModeCommande();
-        $this->modeCommande->initialiser($this);
-	}
+        $this->customItemCommand = new customItemCommand($registry);
+
+        $this->getServer()->getPluginManager()->registerEvents(new PlayerListener($registry), $this);
+
+        $this->getScheduler()->scheduleRepeatingTask(
+            new ClosureTask(function() use ($weatherManager) : void{
+                foreach($this->getServer()->getOnlinePlayers() as $player){
+                    $weatherManager->sync($player);
+                }
+            }),
+            40
+        );
+
+        $this->getLogger()->info("MonPlugin : registre et météo prêts.");
+
+    }
     public function onCommand(CommandSender $sender, Command $command, string $label, array $args): bool{
 
 
@@ -63,6 +87,9 @@ final class Main extends PluginBase implements Listener{
         }
         if($command->getName() === "mode"){
             return $this->modeCommande->execute($sender);
+        }
+        if($command->getName() === "customitem"){
+            return $this->customItemCommand->execute($sender, $args);
         }
 
         return false;

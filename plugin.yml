@@ -8,7 +8,6 @@ main: monplugin\Main
 # Le namespace "monplugin" correspond directement au dossier src/
 # (donc src/Main.php = monplugin\Main).
 src-namespace-prefix: monplugin
-depend: invmenu
 commands:
   salut:
     description: Dit bonjour au joueur
@@ -22,10 +21,16 @@ commands:
     description: Changer le mode de jeux du joueur
     usage: /mode
     permission: monplugin.command.mode
+  customitem:
+    description : Donne un item enregistré
+    usage: /customitem <identifiant>
+    permission: monplugin.command.customitem
 permissions:
   monplugin.command.salut:
     default: true
   monplugin.command.healstick:
     default: true
   monplugin.command.mode:
+    default: op
+  monplugin.admin.weather:
     default: op

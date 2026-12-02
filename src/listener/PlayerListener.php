@@ -2,6 +2,7 @@
 
 namespace monplugin\listener;
 use monplugin\healstick\HealStick;
+use monplugin\items\CustomItemRegistry;
 use pocketmine\event\Listener;
 use pocketmine\event\player\PlayerItemUseEvent;
 use pocketmine\event\player\PlayerJoinEvent;
@@ -12,8 +13,8 @@ class PlayerListener implements Listener{
 
     private HealStick $healStick;
 
-    public function __construct(HealStick $healStick){
-        $this->healStick = $healStick;
+    public function __construct(CustomItemRegistry $registry){
+        $this->registry = $registry;
     }
 
     public function onJoin(PlayerJoinEvent $event): void{
@@ -25,7 +26,13 @@ class PlayerListener implements Listener{
     }
 
     public function onItemUse(PlayerItemUseEvent $event): void{
-        $this->healStick->heal($event->getPlayer(), $event->getItem());
+        $item = $this->registry->fromItem($event->getItem());
+        if($item === null){
+            return;
+        }
+
+        $event->cancel();
+        $item->onUse($event->getPlayer());
     }
 
 }

@@ -1,6 +1,7 @@
 <?php
 
 namespace monplugin\healstick;
+use monplugin\items\CustomItem;
 use pocketmine\item\Item;
 use pocketmine\item\VanillaItems;
 use pocketmine\player\Player;
@@ -12,9 +13,8 @@ use pocketmine\world\sound\XpCollectSound;
 use function monplugin\heal;
 use function monplugin\playHealEffects;
 
-class HealStick{
+class HealStick extends CustomItem {
 
-    private const TAG_NAME = "monplugin_healstick";
 
     private PluginBase $plugin;
 
@@ -24,29 +24,15 @@ class HealStick{
         $this->plugin = $plugin;
     }
 
-    public function createItem() : Item{
-        $stick = VanillaItems::STICK();
-
-        $stick->setCustomName(
-            TextFormat::GREEN . "Healstick"
-        );
-
-        // Le marqueur NBT permet de reconnaître notre bâton.
-        $tag = $stick->getNamedTag();
-        $tag->setByte(self::TAG_NAME, 1);
-        $stick->setNamedTag($tag);
-
-        return $stick;
+    public function getId() : string{
+        return "healstick";
     }
 
-    public function heal(Player $player, Item $item) : void{
-        if($item->getNamedTag()->getByte("monplugin_healstick", 0) !== 1){
-            return;
-        }
-        if($item->getNamedTag()->getByte(self::TAG_NAME, 0) !== 1){
-            return;
-        }
+    protected function buildItem() : Item{
+        return VanillaItems::STICK()->setCustomName("§aHealStick");
+    }
 
+    public function onUse(Player $player) : void{
         $id = $player->getUniqueId()->toString();
         $now = microtime(true);
         $next = $this->healCooldowns[$id] ?? 0;
@@ -64,6 +50,8 @@ class HealStick{
         $this->playHealEffects($player);
         $player->sendMessage(TextFormat::GREEN . "Soin effectué avec succès !");
     }
+
+
 
     private function playHealEffects(Player $player): void {
         $player->getWorld()->addSound(
