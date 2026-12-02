@@ -16,7 +16,7 @@ final class CustomItemRegistry{
         $this->items[$id] = $item;
     }
     public function get(string $id) : ?CustomItem{
-        return $this->items[$id];
+        return $this->items[$id] ?? null;
     }
     public function fromItem(Item $item) : ?CustomItem{
         $tag = $item->getNamedTag()->getTag(CustomItem::TAG_ID);

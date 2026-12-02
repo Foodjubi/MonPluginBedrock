@@ -28,7 +28,7 @@ use pocketmine\world\sound\XpCollectSound;
 use pocketmine\world\particle\HappyVillagerParticle;
 use pocketmine\scheduler\ClosureTask;
 use monplugin\command\ModeCommande;
-
+use monplugin\libs\invmenu\InvMenuHandler;
 /**
  * Classe principale : PocketMine la cree au chargement du plugin.
  */
@@ -51,14 +51,15 @@ final class Main extends PluginBase implements Listener{
 
         $weatherManager = new WeatherManager();
         $registry = new CustomItemRegistry();
-        $healStick = new HealStick();
+        $healStick = new HealStick($this);
 
         $registry->register($healStick);
         $registry->register(new PocketAdminWeather($weatherManager));
 
         $this->salutCommand = new SalutCommand();
-        $this->healStickCommand = new HealStickCommand();
+        $this->healStickCommand = new HealStickCommand($healStick);
         $this->modeCommande = new ModeCommande();
+        $this->modeCommande->initialiser($this);
         $this->customItemCommand = new customItemCommand($registry);
 
         $this->getServer()->getPluginManager()->registerEvents(new PlayerListener($registry), $this);

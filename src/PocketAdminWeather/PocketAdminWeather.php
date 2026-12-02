@@ -4,13 +4,12 @@ namespace monplugin\PocketAdminWeather;
 
 use monplugin\libs\invmenu\InvMenu;
 use monplugin\libs\invmenu\transaction\DeterministicInvMenuTransaction;
-use monplugin\weather\WeatherManager;
 use pocketmine\block\VanillaBlocks;
 use pocketmine\block\utils\DyeColor;
 use pocketmine\item\Item;
 use pocketmine\item\VanillaItems;
 use pocketmine\player\Player;
-
+use monplugin\items\CustomItem;
 class PocketAdminWeather extends CustomItem{
 
     private const PERMISSION = "monplugin.admin.weather";
@@ -26,7 +25,7 @@ class PocketAdminWeather extends CustomItem{
     }
 
     protected  function buildItem() : Item{
-        return VanillaItems::COMPAS()->setCustomName("§bPocketAdminWeather");
+        return VanillaItems::COMPASS()->setCustomName("§bPocketAdminWeather");
     }
 
     public function onUse(Player $player) : void {
@@ -54,7 +53,7 @@ class PocketAdminWeather extends CustomItem{
         }
 
         $inventory->setItem(20, VanillaItems::GLOWSTONE_DUST()->setCustomName("§eSoleil"));
-        $inventory->setItem(20, VanillaItems::WATER_BUKKET()->setCustomName("§bPluie"));
+        $inventory->setItem(20, VanillaItems::WATER_BUCKET()->setCustomName("§bPluie"));
         $inventory->setItem(20, VanillaItems::AMETHYST_SHARD()->setCustomName("§dOrage Visuel"));
 
         $menu->setListener(InvMenu::readonly(

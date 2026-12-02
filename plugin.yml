@@ -32,5 +32,7 @@ permissions:
     default: true
   monplugin.command.mode:
     default: op
+  monplugin.command.customitem:
+    default: op
   monplugin.admin.weather:
     default: op

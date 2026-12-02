@@ -21,7 +21,7 @@ final class CustomItemCommand{
             return true;
         }
 
-        if(!$sender->hasPermission()){
+        if(!$sender->hasPermission("monplugin.command.customitem")){
             $sender->sendMessage("§cTu n'as pas la permission");
             return true;
         }
@@ -31,6 +31,7 @@ final class CustomItemCommand{
 
         if($customItem === null){
             $sender->sendMessage("§e/customitem " . implode("|", $this->registry->getIds()));
+            return true;
         }
 
         $item = $customItem->createItem();

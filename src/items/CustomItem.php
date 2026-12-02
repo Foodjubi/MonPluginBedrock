@@ -16,7 +16,7 @@ abstract class CustomItem {
     //on crée l'item
     final public function createItem() : Item {
         $item = $this->buildItem();
-        $item->getNamedTag()->setTag(self::TAG_ID, $this->getId());
+        $item->getNamedTag()->setString(self::TAG_ID, $this->getId());
         return $item;
     }
 
