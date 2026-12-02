@@ -8,6 +8,7 @@ main: monplugin\Main
 # Le namespace "monplugin" correspond directement au dossier src/
 # (donc src/Main.php = monplugin\Main).
 src-namespace-prefix: monplugin
+depend: invmenu
 commands:
   salut:
     description: Dit bonjour au joueur

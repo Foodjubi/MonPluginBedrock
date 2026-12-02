@@ -35,7 +35,7 @@ class ModeCommande {
 
         $menu = $this->createMenu();
         $menu->send($sender, callback: function(bool $succes) use ($sender) : void{
-            if($succes && $sender->isConnected()){
+            if(!$succes && $sender->isConnected()){
                 $sender->sendMessage("§cImpossible d'ouvrir le menu.");
             }
         });
@@ -92,6 +92,7 @@ class ModeCommande {
                 $player->removeCurrentWindow();
                 if($player->getGamemode() === $mode){
                     $player->sendMessage("§eTu es déjà en mode " . $name . ".");
+                    return;
                 }
                 if($player->setGamemode($mode)){
                     $player->sendMessage("§aMode de jeu : " . $name);
