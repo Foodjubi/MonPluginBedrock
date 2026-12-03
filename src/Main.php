@@ -10,27 +10,30 @@ use monplugin\command\HealStickCommand;
 use monplugin\command\SalutCommand;
 use monplugin\healstick\HealStick;
 use monplugin\items\CustomItemRegistry;
+use monplugin\items\VibraniumSword;
 use monplugin\listener\PlayerListener;
 use monplugin\PocketAdminWeather\PocketAdminWeather;
 use monplugin\PocketAdminWeather\WeatherManager;
 use pocketmine\plugin\PluginBase;
 use pocketmine\event\Listener;
-use pocketmine\event\player\PlayerJoinEvent;
-use pocketmine\utils\TextFormat;
 use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
-use pocketmine\player\Player;
 use pocketmine\item\VanillaItems;
-use pocketmine\event\player\PlayerInteractEvent;
-use pocketmine\event\player\PlayerItemUseEvent;
-use pocketmine\item\Item;
-use pocketmine\world\biome\HellBiome;
-use pocketmine\world\sound\XpCollectSound;
-use pocketmine\world\particle\HappyVillagerParticle;
 use pocketmine\scheduler\ClosureTask;
 use monplugin\command\ModeCommande;
 use monplugin\libs\invmenu\InvMenuHandler;
 use monplugin\items\VibraniumPickaxe;
+use monplugin\items\VibraniumTool;
+use customiesdevs\customies\item\CustomiesItemFactory;
+use customiesdevs\customies\entity\CustomiesEntityFactory;
+use monplugin\boss\SummonZombieEmerge;
+use monplugin\boss\ZombieEmerge;
+use monplugin\items\VibraniumSwordTool;
+use monplugin\items\armor\VibraniumArmor;
+use monplugin\items\armor\VibraniumArmorItem;
+use monplugin\items\armor\VibraniumSetBonus;
+
+
 /**
  * Classe principale : PocketMine la cree au chargement du plugin.
  */
@@ -42,6 +45,28 @@ final class Main extends PluginBase implements Listener{
     private ModeCommande $modeCommande;
 
     private CustomItemCommand $customItemCommand;
+    private ?VibraniumSetBonus $vibraniumSetBonus = null;
+
+    protected function onLoad() : void{
+        CustomiesItemFactory::getInstance()->registerItem(
+            static fn() => new VibraniumTool(),
+            VibraniumTool::IDENTIFIER
+        );
+        CustomiesEntityFactory::getInstance()->registerEntity(
+          ZombieEmerge::class,
+          ZombieEmerge::IDENTIFIER
+        );
+        CustomiesItemFactory::getInstance()->registerItem(
+            static fn() => new VibraniumSwordTool(),
+            VibraniumSwordTool::IDENTIFIER
+        );
+        foreach (array_keys(VibraniumArmor::PIECES) as $piece) {
+            CustomiesItemFactory::getInstance()->registerItem(
+                static fn() => new VibraniumArmor($piece),
+                VibraniumArmor::minecraftId($piece)
+            );
+        }
+    }
 
 	/** Appele une fois quand le serveur active le plugin. */
 	protected function onEnable() : void {
@@ -59,6 +84,23 @@ final class Main extends PluginBase implements Listener{
         $registry->register($healStick);
         $registry->register(new PocketAdminWeather($weatherManager));
         $registry->register(new VibraniumPickaxe());
+        $registry->register(new VibraniumSword());
+
+        foreach (array_keys(VibraniumArmor::PIECES) as $piece) {
+            $registry->register(new VibraniumArmorItem($piece));
+        }
+
+        $bonus = new VibraniumSetBonus();
+        $this->vibraniumSetBonus = $bonus;
+
+        $this->getScheduler()->scheduleRepeatingTask(
+            new ClosureTask(function () use ($bonus): void {
+                foreach ($this->getServer()->getOnlinePlayers() as $player) {
+                    $bonus->update($player);
+                }
+            }),
+            5
+        );
 
         $this->salutCommand = new SalutCommand();
         $this->healStickCommand = new HealStickCommand($healStick);
@@ -96,6 +138,9 @@ final class Main extends PluginBase implements Listener{
         if($command->getName() === "customitem"){
             return $this->customItemCommand->execute($sender, $args);
         }
+        if($command->getName() === "fossoyeur"){
+            return SummonZombieEmerge::execute($sender);
+        }
 
         return false;
 
@@ -104,6 +149,10 @@ final class Main extends PluginBase implements Listener{
 	/** Appele quand le serveur s'arrete (commande stop). */
 	protected function onDisable() : void {
 		$this->getLogger()->info("MonPlugin est désactivé.");
+
+        foreach ($this->getServer()->getOnlinePlayers() as $player) {
+            $this->vibraniumSetBonus?->clear($player);
+        }
 	}
 }
 

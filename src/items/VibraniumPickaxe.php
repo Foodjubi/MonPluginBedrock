@@ -3,7 +3,7 @@
 namespace monplugin\items;
 
 use pocketmine\item\Item;
-use pocketmine\item\VanillaItems;
+use customiesdevs\customies\item\CustomiesItemFactory;
 use pocketmine\item\enchantment\EnchantmentInstance;
 use pocketmine\item\enchantment\VanillaEnchantments;
 
@@ -15,7 +15,7 @@ class VibraniumPickaxe extends CustomItem {
 
     protected function buildItem(): Item {
 
-        $pickaxe = VanillaItems::NETHERITE_PICKAXE();
+        $pickaxe = CustomiesItemFactory::getInstance()->get(VibraniumTool::IDENTIFIER);
         $pickaxe->setCustomName("§dPioche en Vibranium");
         $pickaxe->setLore([
             "§7Rareté : §dRare",

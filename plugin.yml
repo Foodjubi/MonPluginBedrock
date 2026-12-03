@@ -8,6 +8,7 @@ main: monplugin\Main
 # Le namespace "monplugin" correspond directement au dossier src/
 # (donc src/Main.php = monplugin\Main).
 src-namespace-prefix: monplugin
+depend: [Customies]
 commands:
   salut:
     description: Dit bonjour au joueur
@@ -25,6 +26,10 @@ commands:
     description : Donne un item enregistré
     usage: /customitem <identifiant>
     permission: monplugin.command.customitem
+  fossoyeur:
+    description: Fait sortir le Fossoyeur du sol
+    usage: /fossoyeur
+    permission: monplugin.command.fossoyeur
 permissions:
   monplugin.command.salut:
     default: true
@@ -36,3 +41,6 @@ permissions:
     default: op
   monplugin.admin.weather:
     default: op
+  monplugin.command.fossoyeur:
+    default: op
+
