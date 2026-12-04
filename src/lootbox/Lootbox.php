@@ -1,18 +1,14 @@
 <?php
 
 namespace monplugin\lootbox;
+
 use customiesdevs\customies\block\CustomiesBlockFactory;
-use monplugin\libs\invmenu\InvMenu;
 use pocketmine\block\VanillaBlocks;
-use pocketmine\block\utils\DyeColor;
 use pocketmine\command\CommandSender;
-use pocketmine\event\block\BlockBreakEvent;
 use pocketmine\event\Listener;
 use pocketmine\event\player\PlayerInteractEvent;
 use pocketmine\event\player\PlayerJoinEvent;
 use pocketmine\event\player\PlayerQuitEvent;
-use pocketmine\inventory\Inventory;
-use pocketmine\item\VanillaItems;
 use pocketmine\player\Player;
 use pocketmine\scheduler\ClosureTask;
 use pocketmine\scheduler\TaskScheduler;
@@ -23,24 +19,27 @@ use pocketmine\world\sound\XpCollectSound;
 class Lootbox implements Listener{
 
     private const STEPS = 24;
-    private const POINTER_SLOT = 13;
-    private const STATUS_SLOT = 22;
+    private const CENTER_INDEX = 3;
+    private const REACH = 6;
 
-    private array $reserved = [];
-    private array $opening = [];
-    private array $spinning =  [];
+    private array $previewing = [];
+    private array $spinning = [];
 
     public function __construct(
         private TaskScheduler $scheduler,
         private Config $pending
-    ) {}
+    ){}
 
     public function give(CommandSender $sender) : bool{
         if(!$sender instanceof Player){
-            $sender->sendMessage("§cUtilise /lootbox depuis Minecraft");
+            $sender->sendMessage("§cUtilise /lootbox depuis Minecraft.");
             return true;
         }
-        $box = CustomiesBlockFactory::getInstance()->get(LootboxBlock::IDENTIFIER)->asItem();
+
+        // Customies retrouve le bloc. asItem() le rend transportable.
+        $box = CustomiesBlockFactory::getInstance()
+            ->get(LootboxBlock::IDENTIFIER)
+            ->asItem();
 
         if(!$sender->getInventory()->canAddItem($box)){
             $sender->sendMessage("§cTon inventaire est plein.");
@@ -48,144 +47,182 @@ class Lootbox implements Listener{
         }
 
         $sender->getInventory()->addItem($box);
-        $sender->sendMessage("§aPose ton Coffret des runes, puis fais un clic droit dessus.");
+        $sender->sendMessage("§aPose ton coffret puis fais un clic droit dessus.");
 
         return true;
-
     }
 
     public function onInteract(PlayerInteractEvent $event) : void{
-        if($event->isCancelled() || $event->getAction() !== PlayerInteractEvent::RIGHT_CLICK_BLOCK || !$event->getBlock() instanceof LootboxBlock){
+        if($event->isCancelled() || $event->getAction() !== PlayerInteractEvent::RIGHT_CLICK_BLOCK){
             return;
         }
+
+        $block = $event->getBlock();
+
+        if(!$block instanceof LootboxBlock){
+            return;
+        }
+
 
         $event->cancel();
 
         $player = $event->getPlayer();
         $id = $player->getUniqueId()->toString();
-        $position = $event->getBlock()->getPosition();
-        $key = $this->blockKey($position);
 
-        if(isset($this->reserved[$key]) || isset($this->opening[$id]) || isset($this->spinning[$id])){
-            $player->sendMessage("§eUne roue est deja en cours");
+
+        if(isset($this->previewing[$id]) || isset($this->spinning[$id])){
             return;
         }
 
-        $this->deliver($player, $id);
-        $this->reserved[$key] = true;
-        $this->opening[$id] = true;
+        $position = $block->getPosition();
+        $this->previewing[$id] = $player;
 
         $this->scheduler->scheduleDelayedTask(
-            new ClosureTask(function() use ($player, $position, $key, $id) : void{
-                // Le joueur a pu se déconnecter ou changer de monde entre-temps.
-                if(!$player->isConnected() || !$position->isValid() || $player->getWorld() !== $position->getWorld()){
-                    // On libère le coffret et le joueur pour qu'ils puissent réessayer.
-                    unset($this->reserved[$key], $this->opening[$id]);
+            new ClosureTask(function() use ($player, $position, $id) : void{
+
+                if(($this->previewing[$id] ?? null) !== $player){
                     return;
                 }
 
-                $this->openWheel($player, $position, $key, $id);
+                if(!$this->canUseBox($player, $position)){
+                    unset($this->previewing[$id]);
+                    return;
+                }
+
+                $this->openPreview($player, $id, $position);
             }),
             2
         );
     }
 
-    public function onBreak(BlockBreakEvent $event) : void{
-        if($event->getBlock() instanceof LootboxBlock && isset($this->reserved[$this->blockKey($event->getBlock()->getPosition())])){
-            $event->cancel();
-        }
-    }
-
     public function onJoin(PlayerJoinEvent $event) : void{
         $player = $event->getPlayer();
+
         $this->deliver($player, $player->getUniqueId()->toString());
     }
 
     public function onQuit(PlayerQuitEvent $event) : void{
         $id = $event->getPlayer()->getUniqueId()->toString();
-        unset($this->spinning[$id]);
+
+        unset($this->previewing[$id], $this->spinning[$id]);
     }
 
-    private function openWheel(Player $player, Position $position, string $key, string $id) : void{
-        $menu = InvMenu::create(InvMenu::TYPE_DOUBLE_CHEST);
-        $menu->setName("§6Coffret des runes §8• §fRoue du butin");
-        $menu->setListener(InvMenu::readonly());
-
-        $inventory = $menu->getInventory();
-        $glass = VanillaBlocks::STAINED_GLASS_PANE()->setColor(DyeColor::BLACK)->asItem()->setCustomName(" ");
-
-        for($slot = 0; $slot < $inventory->getSize(); ++$slot){
-            $inventory->setItem($slot, $glass);
+    private function canUseBox(Player $player, Position $position) : bool{
+        if(!$player->isConnected() || !$position->isValid() || $player->getWorld() !== $position->getWorld()){
+            return false;
         }
 
-        $inventory->setItem(self::POINTER_SLOT, VanillaItems::NETHER_STAR()->setCustomName("§6▲ Lot sélectionné"));
-        $inventory->setItem(self::STATUS_SLOT, VanillaItems::CLOCK()->setCustomName("§eLa roue tourne…"));
+        $maxDistanceSquared = self::REACH * self::REACH;
+
+        if($player->getPosition()->distanceSquared($position) > $maxDistanceSquared){
+            return false;
+        }
+
+        return $position->getWorld()->getBlock($position) instanceof LootboxBlock;
+    }
+
+    public function openPreview(Player $player, string $id, Position $position) : void{
+
+        $lines = [];
+
+        foreach (LootWheel::PRIZES as $prizeId => [$count, , $name]){
+
+            $chance = number_format(LootWheel::chancePercent($prizeId), 2, ",", " ");
+
+            $lines[] = "§f{$name} §7×{$count} §8· §a{$chance} %";
+
+        }
+
+        $player->sendForm(new LootboxPreviewForm(
+
+            implode("\n", $lines),
+
+            function(Player $viewer, bool $start) use ($id, $position) : void{
+
+                if(($this->previewing[$id] ?? null) !== $viewer){
+                    return;
+                }
+
+                unset($this->previewing[$id]);
+
+                if($start){
+                    $this->startRoll($viewer, $id, $position);
+                }
+
+            }
+        ));
+
+    }
+
+    private function startRoll(Player $player, string $id, Position $position) : void{
+
+
+        if(isset($this->spinning[$id]) || !$this->canUseBox($player, $position)){
+
+            $player->sendMessage("§cCe coffret n’est plus disponible.");
+            return;
+
+        }
+
+
+        $this->deliver($player, $id);
 
         $winner = LootWheel::draw();
-        $offset = LootWheel::offsetForWinner($winner, self::STEPS);
-        $this->drawWheel($inventory, $offset);
+        $offset = LootWheel::offsetForWinner($winner, self::STEPS, self::CENTER_INDEX);
 
-        $menu->send($player, callback: function(bool $opened) use ($inventory, $player, $position, $key, $id, $winner, $offset){
-            unset($this->reserved[$key], $this->opening[$id]);
 
-            if(!$opened || !$player->isConnected() || !$position->isValid() || $player->getWorld() !== $position->getWorld()){
-                return;
+        $this->pending->set($id, $winner);
+        $this->pending->save();
+
+        $position->getWorld()->setBlock($position, VanillaBlocks::AIR());
+
+        $this->spinning[$id] = $player;
+
+
+        $this->scheduler->scheduleDelayedTask(new ClosureTask(
+            function() use ($player, $id, $offset) : void{
+                if(($this->spinning[$id] ?? null) !== $player || !$player->isConnected()){
+                    return;
+                }
+                // Deux ticks laissent au formulaire de départ le temps de se fermer.
+                $player->sendForm(new LootboxRouletteForm($offset));
+                $this->animate($player, $id, 1);
             }
-
-            $world = $position->getWorld();
-
-            if(!$world->getBlock($position) instanceof LootboxBlock){
-                $player->sendMessage("§cLe coffret a disparu avant l'ouverture.");
-                $player->removeCurrentWindow();
-                return;
-            }
-
-            $this->pending->set($id, $winner);
-            $this->pending->save();
-            $world->setBlock($position, VanillaBlocks::AIR());
-            $this->spinning[$id] = $player;
-            $this->animate($player, $inventory, $id, $winner, $offset, 1);
-        });
+        ), 2);
     }
 
-    private function drawWheel(Inventory $inventory, int $offset) : void{
-        $ids = LootWheel::ids();
-
-        foreach (LootWheel::SLOTS as $index => $slot){
-            $id = $ids[LootWheel::wrapIndex($index + $offset)];
-            $inventory->setItem($slot, LootWheel::item($id));
+    private function delayForStep(int $step) : int{
+        if($step <= 12){
+            return 2;
         }
+
+        if($step <= 19){
+            return 4;
+        }
+
+        return 7;
     }
 
-    private function animate(Player $player, Inventory $inventory, string $id, string $winner, int $offset, int $step) : void{
-        $delay = $step <= 12 ? 2 : ($step <= 19 ? 4 : 7);
-
-        $this->scheduler->scheduleDelayedTask(
-            new ClosureTask(function() use ($player, $inventory, $id, $winner, $offset, $step) : void{
+    private function animate(Player $player, string $id, int $step) : void{
+        $this->scheduler->scheduleDelayedTask(new ClosureTask(
+            function() use ($player, $id, $step) : void{
                 if(($this->spinning[$id] ?? null) !== $player || !$player->isConnected()){
                     return;
                 }
 
-                $this->drawWheel($inventory, $offset + $step);
-
-                if($player->getCurrentWindow() === $inventory){
-                    $player->getWorld()->addSound($player->getPosition(), new ClickSound(), [$player]);
-                }
-
                 if($step < self::STEPS){
-                    $this->animate($player, $inventory, $id, $winner, $offset, $step + 1);
+                    // L'interface anime les images. PHP règle le rythme du son.
+                    $player->getWorld()->addSound($player->getPosition(), new ClickSound(), [$player]);
+                    $this->animate($player, $id, $step + 1);
                     return;
                 }
 
                 unset($this->spinning[$id]);
-
-                $inventory->setItem(self::STATUS_SLOT, LootWheel::item($winner)->setCustomName("§aBtutin remis"));
-
                 $this->deliver($player, $id);
-            }),
-            $delay
-        );
+            }
+        ), $this->delayForStep($step));
     }
+
 
     private function deliver(Player $player, string $id) : void{
         $winner = $this->pending->get($id, null);
@@ -195,27 +232,24 @@ class Lootbox implements Listener{
         }
 
         $item = LootWheel::item($winner);
-        $count = $item->getCount();
-        $name = $item->getName();
+        [$count, , $name] = LootWheel::PRIZES[$winner];
+
+
         $this->pending->remove($id);
         $this->pending->save();
 
-        foreach ($player->getInventory()->addItem($item) as $remaining){
+        
+        foreach($player->getInventory()->addItem($item) as $remaining){
             $player->getWorld()->dropItem($player->getPosition(), $remaining);
         }
 
-        $player->getWorld()->addSound($player->getPosition(), new XpCollectSound(), [$player]);
-
-        $player->sendMessage("§aButin récupéré : §f{$count} × {$name}");
-
+        $player->getWorld()->addSound(
+            $player->getPosition(),
+            new XpCollectSound(),
+            [$player]
+        );
+        $player->sendMessage("§aVous avez gagné §f{$count} × {$name}§a !");
     }
 
-    private function blockKey(Position $position) : string{
-        // Inclut le monde pour distinguer deux coffrets aux mêmes coordonnées.
-        return $position->getWorld()->getId() . ":" .
-            $position->getFloorX() . ":" .
-            $position->getFloorY() . ":" .
-            $position->getFloorZ();
-    }
 
 }
