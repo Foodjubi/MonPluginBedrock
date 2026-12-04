@@ -2,8 +2,7 @@
 
 namespace monplugin\lootbox;
 
-namespace monplugin\lootbox;
-use http\Exception\InvalidArgumentException;
+use InvalidArgumentException;
 use pocketmine\item\Item;
 use pocketmine\item\StringToItemParser;
 final class LootWheel{
@@ -54,10 +53,10 @@ final class LootWheel{
 
     }
 
-    public function item(string $id) : Item{
+    public static function item(string $id) : Item{
         $item = StringToItemParser::getInstance()->parse($id);
 
-        if($item === null || !isset(seld::PRIZES[$id])) {
+        if($item === null || !isset(self::PRIZES[$id])) {
             throw new \OutOfRangeException("Butin inconnu : " . $id);
         }
 

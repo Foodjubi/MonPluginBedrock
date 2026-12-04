@@ -35,9 +35,11 @@ use monplugin\items\armor\VibraniumSetBonus;
 use monplugin\rpg\Bucheron;
 use pocketmine\player\Player;
 use pocketmine\utils\Config;
-use customiesdevs\customies\block\CustomiesBlockFactory;
 use monplugin\lootbox\Lootbox;
 use monplugin\lootbox\LootboxBlock;
+use customiesdevs\customies\block\CustomiesBlockFactory;
+use customiesdevs\customies\item\CreativeInventoryInfo;
+
 
 /**
  * Classe principale : PocketMine la cree au chargement du plugin.
@@ -75,7 +77,8 @@ final class Main extends PluginBase implements Listener{
         }
         CustomiesBlockFactory::getInstance()->registerBlock(
             static fn() => new LootboxBlock,
-            LootboxBlock::IDENTIFIER
+            LootboxBlock::IDENTIFIER,
+            new CreativeInventoryInfo(CreativeInventoryInfo::CATEGORY_CONSTRUCTION, "")
         );
     }
 
