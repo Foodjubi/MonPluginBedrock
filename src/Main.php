@@ -32,12 +32,15 @@ use monplugin\items\VibraniumSwordTool;
 use monplugin\items\armor\VibraniumArmor;
 use monplugin\items\armor\VibraniumArmorItem;
 use monplugin\items\armor\VibraniumSetBonus;
-
+use monplugin\rpg\Bucheron;
+use pocketmine\player\Player;
+use pocketmine\utils\Config;
 
 /**
  * Classe principale : PocketMine la cree au chargement du plugin.
  */
 final class Main extends PluginBase implements Listener{
+
 
     private SalutCommand $salutCommand;
     private HealStickCommand $healStickCommand;
@@ -46,7 +49,7 @@ final class Main extends PluginBase implements Listener{
 
     private CustomItemCommand $customItemCommand;
     private ?VibraniumSetBonus $vibraniumSetBonus = null;
-
+    private Bucheron $bucheron;
     protected function onLoad() : void{
         CustomiesItemFactory::getInstance()->registerItem(
             static fn() => new VibraniumTool(),
@@ -76,6 +79,9 @@ final class Main extends PluginBase implements Listener{
         if(!InvMenuHandler::isRegistered()){
             InvMenuHandler::register($this);
         }
+
+        $data = new Config($this->getDataFolder() . "bucheron.json", Config::JSON);
+        $this->bucheron = new Bucheron($data, $this->getScheduler());
 
         $weatherManager = new WeatherManager();
         $registry = new CustomItemRegistry();
@@ -109,6 +115,7 @@ final class Main extends PluginBase implements Listener{
         $this->customItemCommand = new customItemCommand($registry);
 
         $this->getServer()->getPluginManager()->registerEvents(new PlayerListener($registry), $this);
+        $this->getServer()->getPluginManager()->registerEvents($this->bucheron, $this);
 
         $this->getScheduler()->scheduleRepeatingTask(
             new ClosureTask(function() use ($weatherManager) : void{
@@ -140,6 +147,14 @@ final class Main extends PluginBase implements Listener{
         }
         if($command->getName() === "fossoyeur"){
             return SummonZombieEmerge::execute($sender);
+        }if($command->getName() === "bucheron"){
+            if(!$sender instanceof Player){
+                $sender->sendMessage("Utilise /bucheron depuis Minecraft.");
+                return true;
+            }
+
+            $this->bucheron->openMenu($sender);
+            return true;
         }
 
         return false;

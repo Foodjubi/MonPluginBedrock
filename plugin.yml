@@ -30,6 +30,10 @@ commands:
     description: Fait sortir le Fossoyeur du sol
     usage: /fossoyeur
     permission: monplugin.command.fossoyeur
+  bucheron:
+    description: Affiche ta progression de Bûcheron
+    usage: /bucheron
+    permission: monplugin.command.bucheron
 permissions:
   monplugin.command.salut:
     default: true
@@ -43,4 +47,6 @@ permissions:
     default: op
   monplugin.command.fossoyeur:
     default: op
+  monplugin.command.bucheron:
+    default: true
 

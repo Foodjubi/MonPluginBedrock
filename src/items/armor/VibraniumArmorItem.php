@@ -20,7 +20,7 @@ class VibraniumArmorItem extends CustomItem{
         $identifier = VibraniumArmor::minecraftId($this->piece);
         $item = CustomiesItemFactory::getInstance()->get($identifier);
 
-        $item->addEnchantment(new EnchantmentInstance(VanillaEnchantments::PROTECTION()), 6);
+        $item->addEnchantment(new EnchantmentInstance(VanillaEnchantments::PROTECTION(), 6));
         $item->addEnchantment(new EnchantmentInstance(VanillaEnchantments::UNBREAKING(), 6));
         $item->setLore([
             "§7Protection VI * Solidité VI",
