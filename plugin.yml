@@ -34,6 +34,10 @@ commands:
     description: Affiche ta progression de Bûcheron
     usage: /bucheron
     permission: monplugin.command.bucheron
+  lootbox:
+    description: Donne un Coffret des runes
+    usage: /lootbox
+    permission: monplugin.command.lootbox
 permissions:
   monplugin.command.salut:
     default: true
@@ -49,4 +53,5 @@ permissions:
     default: op
   monplugin.command.bucheron:
     default: true
-
+  monplugin.command.lootbox:
+    default: op

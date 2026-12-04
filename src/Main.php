@@ -35,6 +35,9 @@ use monplugin\items\armor\VibraniumSetBonus;
 use monplugin\rpg\Bucheron;
 use pocketmine\player\Player;
 use pocketmine\utils\Config;
+use customiesdevs\customies\block\CustomiesBlockFactory;
+use monplugin\lootbox\Lootbox;
+use monplugin\lootbox\LootboxBlock;
 
 /**
  * Classe principale : PocketMine la cree au chargement du plugin.
@@ -50,6 +53,7 @@ final class Main extends PluginBase implements Listener{
     private CustomItemCommand $customItemCommand;
     private ?VibraniumSetBonus $vibraniumSetBonus = null;
     private Bucheron $bucheron;
+    private Lootbox $lootbox;
     protected function onLoad() : void{
         CustomiesItemFactory::getInstance()->registerItem(
             static fn() => new VibraniumTool(),
@@ -69,6 +73,10 @@ final class Main extends PluginBase implements Listener{
                 VibraniumArmor::minecraftId($piece)
             );
         }
+        CustomiesBlockFactory::getInstance()->registerBlock(
+            static fn() => new LootboxBlock,
+            LootboxBlock::IDENTIFIER
+        );
     }
 
 	/** Appele une fois quand le serveur active le plugin. */
@@ -126,6 +134,13 @@ final class Main extends PluginBase implements Listener{
             40
         );
 
+        $this->lootbox = new Lootbox(
+            $this->getScheduler(),
+            new Config($this->getDataFolder() . "lootbox_pending.json", Config::JSON)
+        );
+
+        $this->getServer()->getPluginManager()->registerEvents($this->lootbox, $this);
+
         $this->getLogger()->info("MonPlugin : registre et météo prêts.");
 
     }
@@ -155,6 +170,10 @@ final class Main extends PluginBase implements Listener{
 
             $this->bucheron->openMenu($sender);
             return true;
+        }
+
+        if($command->getName() === "lootbox"){
+            return $this->lootbox->give($sender);
         }
 
         return false;
