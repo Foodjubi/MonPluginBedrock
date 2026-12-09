@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace monplugin\items\armor;
 use pocketmine\color\Color;
 use pocketmine\entity\effect\EffectInstance;

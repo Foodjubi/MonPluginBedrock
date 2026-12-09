@@ -39,7 +39,7 @@ use monplugin\lootbox\Lootbox;
 use monplugin\lootbox\LootboxBlock;
 use customiesdevs\customies\block\CustomiesBlockFactory;
 use customiesdevs\customies\item\CreativeInventoryInfo;
-
+use monplugin\quest\vibraniumAxe\VibraniumQuest;
 
 /**
  * Classe principale : PocketMine la cree au chargement du plugin.
@@ -56,6 +56,7 @@ final class Main extends PluginBase implements Listener{
     private ?VibraniumSetBonus $vibraniumSetBonus = null;
     private Bucheron $bucheron;
     private Lootbox $lootbox;
+    private  VibraniumQuest $vibraniumQuest;
     protected function onLoad() : void{
         CustomiesItemFactory::getInstance()->registerItem(
             static fn() => new VibraniumTool(),
@@ -80,6 +81,8 @@ final class Main extends PluginBase implements Listener{
             LootboxBlock::IDENTIFIER,
             new CreativeInventoryInfo(CreativeInventoryInfo::CATEGORY_CONSTRUCTION, "")
         );
+
+        VibraniumQuest::registerContent();
     }
 
 	/** Appele une fois quand le serveur active le plugin. */
@@ -90,6 +93,11 @@ final class Main extends PluginBase implements Listener{
         if(!InvMenuHandler::isRegistered()){
             InvMenuHandler::register($this);
         }
+
+        $progress = new Config($this->getDataFolder() . "vibranium_quest.json", Config::JSON);
+        $this->vibraniumQuest = new VibraniumQuest($progress, $this->getScheduler());
+        $this->vibraniumQuest->registerRecipe($this->getServer());
+        $this->getServer()->getPluginManager()->registerEvents($this->vibraniumQuest, $this);
 
         $data = new Config($this->getDataFolder() . "bucheron.json", Config::JSON);
         $this->bucheron = new Bucheron($data, $this->getScheduler());
@@ -177,6 +185,10 @@ final class Main extends PluginBase implements Listener{
 
         if($command->getName() === "lootbox"){
             return $this->lootbox->give($sender);
+        }
+
+        if($command->getName() === "quetevibranium"){
+            return $this->vibraniumQuest->spawnMentor($sender);
         }
 
         return false;

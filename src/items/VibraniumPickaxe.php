@@ -1,11 +1,12 @@
 <?php
-
+declare(strict_types=1);
 namespace monplugin\items;
 
-use pocketmine\item\Item;
 use customiesdevs\customies\item\CustomiesItemFactory;
+use monplugin\items\armor\CustomItem;
 use pocketmine\item\enchantment\EnchantmentInstance;
 use pocketmine\item\enchantment\VanillaEnchantments;
+use pocketmine\item\Item;
 
 class VibraniumPickaxe extends CustomItem {
 

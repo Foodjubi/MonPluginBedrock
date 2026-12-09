@@ -1,5 +1,5 @@
 <?php
-
+declare(strict_types=1);
 namespace monplugin\command;
 
 use monplugin\items\CustomItemRegistry;

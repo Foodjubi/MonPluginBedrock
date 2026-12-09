@@ -2,14 +2,15 @@
 
 namespace monplugin\PocketAdminWeather;
 
+use monplugin\items\armor\CustomItem;
 use monplugin\libs\invmenu\InvMenu;
 use monplugin\libs\invmenu\transaction\DeterministicInvMenuTransaction;
-use pocketmine\block\VanillaBlocks;
 use pocketmine\block\utils\DyeColor;
+use pocketmine\block\VanillaBlocks;
 use pocketmine\item\Item;
 use pocketmine\item\VanillaItems;
 use pocketmine\player\Player;
-use monplugin\items\CustomItem;
+
 class PocketAdminWeather extends CustomItem{
 
     private const PERMISSION = "monplugin.admin.weather";

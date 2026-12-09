@@ -38,6 +38,10 @@ commands:
     description: Donne un Coffret des runes
     usage: /lootbox
     permission: monplugin.command.lootbox
+  quetevibranium:
+    description: Place le Forgeron du Vibranium
+    usage: /quetevibranium
+    permission: monplugin.command.quetevibranium
 permissions:
   monplugin.command.salut:
     default: true
@@ -54,4 +58,6 @@ permissions:
   monplugin.command.bucheron:
     default: true
   monplugin.command.lootbox:
+    default: op
+  monplugin.command.quetevibranium:
     default: op

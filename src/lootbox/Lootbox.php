@@ -16,7 +16,7 @@ use pocketmine\utils\Config;
 use pocketmine\world\Position;
 use pocketmine\world\sound\ClickSound;
 use pocketmine\world\sound\XpCollectSound;
-class Lootbox implements Listener{
+final class Lootbox implements Listener{
 
     private const STEPS = 24;
     private const CENTER_INDEX = 3;
