@@ -40,6 +40,8 @@ use monplugin\lootbox\LootboxBlock;
 use customiesdevs\customies\block\CustomiesBlockFactory;
 use customiesdevs\customies\item\CreativeInventoryInfo;
 use monplugin\quest\vibraniumAxe\VibraniumQuest;
+use monplugin\charms\HasteCharm;
+use monplugin\charms\HasteCharmEffect;
 
 /**
  * Classe principale : PocketMine la cree au chargement du plugin.
@@ -57,6 +59,9 @@ final class Main extends PluginBase implements Listener{
     private Bucheron $bucheron;
     private Lootbox $lootbox;
     private  VibraniumQuest $vibraniumQuest;
+
+    private HasteCharmEffect $hasteCharmEffect;
+
     protected function onLoad() : void{
         CustomiesItemFactory::getInstance()->registerItem(
             static fn() => new VibraniumTool(),
@@ -83,6 +88,10 @@ final class Main extends PluginBase implements Listener{
         );
 
         VibraniumQuest::registerContent();
+
+        CustomiesItemFactory::getInstance()->registerItem(
+            static fn () : HasteCharm => new HasteCharm(), HasteCharm::IDENTIFIER
+        );
     }
 
 	/** Appele une fois quand le serveur active le plugin. */
@@ -151,6 +160,16 @@ final class Main extends PluginBase implements Listener{
         );
 
         $this->getServer()->getPluginManager()->registerEvents($this->lootbox, $this);
+
+        $this->hasteCharmEffect = new HasteCharmEffect();
+        $this->getScheduler()->scheduleRepeatingTask(
+            new ClosureTask(function() : void{
+                foreach($this->getServer()->getOnlinePlayers() as $player){
+                    $this->hasteCharmEffect->update($player);
+                }
+            }),
+            1
+        );
 
         $this->getLogger()->info("MonPlugin : registre et météo prêts.");
 
