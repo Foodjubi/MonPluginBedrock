@@ -240,10 +240,19 @@ final class ZombieEmerge extends Living {
     private function playBossSound(string $sound, float $volume, float $pitch) : void{
         // Chaque joueur à portée entend le son à la position du Fossoyeur.
         $pos = $this->getPosition();
-        $packet = PlaySoundPacket::create(
-            $sound, $pos->x, $pos->y, $pos->z, $volume, $pitch,
-            0, false, null, null
-        );
+
+        $packet = new PlaySoundPacket();
+        $packet->soundName = $sound;
+        $packet->x = $pos->x;
+        $packet->y = $pos->y;
+        $packet->z = $pos->z;
+        $packet->volume = $volume;
+        $packet->pitch = $pitch;
+        $packet->loopCount = 0;
+        $packet->bypassListenerRangeCheck = false;
+        $packet->serverSoundHandle = null;
+        $packet->playbackPositionSeconds = null;
+
         $this->getWorld()->broadcastPacketToViewers($pos, $packet);
     }
 

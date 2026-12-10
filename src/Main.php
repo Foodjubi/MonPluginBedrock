@@ -14,6 +14,9 @@ use monplugin\items\VibraniumSword;
 use monplugin\listener\PlayerListener;
 use monplugin\PocketAdminWeather\PocketAdminWeather;
 use monplugin\PocketAdminWeather\WeatherManager;
+use monplugin\registry\BlockRegistry;
+use monplugin\registry\EntityRegistry;
+use monplugin\registry\ItemRegistry;
 use pocketmine\plugin\PluginBase;
 use pocketmine\event\Listener;
 use pocketmine\command\Command;
@@ -63,35 +66,12 @@ final class Main extends PluginBase implements Listener{
     private HasteCharmEffect $hasteCharmEffect;
 
     protected function onLoad() : void{
-        CustomiesItemFactory::getInstance()->registerItem(
-            static fn() => new VibraniumTool(),
-            VibraniumTool::IDENTIFIER
-        );
-        CustomiesEntityFactory::getInstance()->registerEntity(
-          ZombieEmerge::class,
-          ZombieEmerge::IDENTIFIER
-        );
-        CustomiesItemFactory::getInstance()->registerItem(
-            static fn() => new VibraniumSwordTool(),
-            VibraniumSwordTool::IDENTIFIER
-        );
-        foreach (array_keys(VibraniumArmor::PIECES) as $piece) {
-            CustomiesItemFactory::getInstance()->registerItem(
-                static fn() => new VibraniumArmor($piece),
-                VibraniumArmor::minecraftId($piece)
-            );
-        }
-        CustomiesBlockFactory::getInstance()->registerBlock(
-            static fn() => new LootboxBlock,
-            LootboxBlock::IDENTIFIER,
-            new CreativeInventoryInfo(CreativeInventoryInfo::CATEGORY_CONSTRUCTION, "")
-        );
+
+        ItemRegistry::register();
+        BlockRegistry::register();
+        EntityRegistry::register();
 
         VibraniumQuest::registerContent();
-
-        CustomiesItemFactory::getInstance()->registerItem(
-            static fn () : HasteCharm => new HasteCharm(), HasteCharm::IDENTIFIER
-        );
     }
 
 	/** Appele une fois quand le serveur active le plugin. */
