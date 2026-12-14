@@ -26,12 +26,7 @@ use pocketmine\scheduler\ClosureTask;
 use monplugin\command\ModeCommande;
 use monplugin\libs\invmenu\InvMenuHandler;
 use monplugin\items\VibraniumPickaxe;
-use monplugin\items\VibraniumTool;
-use customiesdevs\customies\item\CustomiesItemFactory;
-use customiesdevs\customies\entity\CustomiesEntityFactory;
 use monplugin\boss\SummonZombieEmerge;
-use monplugin\boss\ZombieEmerge;
-use monplugin\items\VibraniumSwordTool;
 use monplugin\items\armor\VibraniumArmor;
 use monplugin\items\armor\VibraniumArmorItem;
 use monplugin\items\armor\VibraniumSetBonus;
@@ -39,12 +34,10 @@ use monplugin\rpg\Bucheron;
 use pocketmine\player\Player;
 use pocketmine\utils\Config;
 use monplugin\lootbox\Lootbox;
-use monplugin\lootbox\LootboxBlock;
-use customiesdevs\customies\block\CustomiesBlockFactory;
-use customiesdevs\customies\item\CreativeInventoryInfo;
 use monplugin\quest\vibraniumAxe\VibraniumQuest;
-use monplugin\charms\HasteCharm;
 use monplugin\charms\HasteCharmEffect;
+use monplugin\forge\MagicForge;
+use monplugin\forge\MagicForgeBlock;
 
 /**
  * Classe principale : PocketMine la cree au chargement du plugin.
@@ -72,6 +65,7 @@ final class Main extends PluginBase implements Listener{
         EntityRegistry::register();
 
         VibraniumQuest::registerContent();
+        MagicForgeBlock::register();
     }
 
 	/** Appele une fois quand le serveur active le plugin. */
@@ -150,6 +144,8 @@ final class Main extends PluginBase implements Listener{
             }),
             1
         );
+
+        MagicForge::enable($this);
 
         $this->getLogger()->info("MonPlugin : registre et météo prêts.");
 
