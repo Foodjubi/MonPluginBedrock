@@ -42,6 +42,10 @@ commands:
     description: Place le Forgeron du Vibranium
     usage: /quetevibranium
     permission: monplugin.command.quetevibranium
+  trade:
+    description: Propose un échange à un autre joueur
+    usage: /trade [pseudo]
+    permission: monplugin.command.trade
 permissions:
   monplugin.command.salut:
     default: true
@@ -61,3 +65,5 @@ permissions:
     default: op
   monplugin.command.quetevibranium:
     default: op
+  monplugin.command.trade:
+    default: true

@@ -38,7 +38,7 @@ use monplugin\quest\vibraniumAxe\VibraniumQuest;
 use monplugin\charms\HasteCharmEffect;
 use monplugin\forge\MagicForge;
 use monplugin\forge\MagicForgeBlock;
-
+use monplugin\trade\TradeManager;
 /**
  * Classe principale : PocketMine la cree au chargement du plugin.
  */
@@ -58,6 +58,8 @@ final class Main extends PluginBase implements Listener{
 
     private HasteCharmEffect $hasteCharmEffect;
 
+    private TradeManager $tradeManager;
+
     protected function onLoad() : void{
 
         ItemRegistry::register();
@@ -76,6 +78,9 @@ final class Main extends PluginBase implements Listener{
         if(!InvMenuHandler::isRegistered()){
             InvMenuHandler::register($this);
         }
+
+        $this->tradeManager = new TradeManager($this);
+        $this->getServer()->getPluginManager()->registerEvents($this->tradeManager, $this);
 
         $progress = new Config($this->getDataFolder() . "vibranium_quest.json", Config::JSON);
         $this->vibraniumQuest = new VibraniumQuest($progress, $this->getScheduler());
@@ -184,6 +189,9 @@ final class Main extends PluginBase implements Listener{
 
         if($command->getName() === "quetevibranium"){
             return $this->vibraniumQuest->spawnMentor($sender);
+        }
+        if($command->getName() === "trade"){
+            return $this->tradeManager->execute($sender, $args);
         }
 
         return false;
