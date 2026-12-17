@@ -1,6 +1,7 @@
 <?php
 
-namespace monplugin\items;
+declare(strict_types=1);
+namespace monplugin\items\armor;
 
 use pocketmine\item\Item;
 use pocketmine\player\Player;

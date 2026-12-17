@@ -7,7 +7,7 @@ use customiesdevs\customies\item\CustomiesItemFactory;
 use pocketmine\item\enchantment\EnchantmentInstance;
 use pocketmine\item\enchantment\VanillaEnchantments;
 use pocketmine\item\Item;
-class VibraniumSword extends \monplugin\items\CustomItem
+class VibraniumSword extends armor\CustomItem
 {
 
     public function getId(): string{

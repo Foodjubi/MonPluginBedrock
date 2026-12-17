@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace monplugin\items\armor;
 use customiesdevs\customies\item\ItemComponents;
 use customiesdevs\customies\item\ItemComponentsTrait;

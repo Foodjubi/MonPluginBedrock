@@ -2,6 +2,7 @@
 
 namespace monplugin\items;
 
+use monplugin\items\armor\CustomItem;
 use pocketmine\item\Item;
 use pocketmine\nbt\tag\StringTag;
 

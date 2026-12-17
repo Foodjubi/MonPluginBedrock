@@ -1,11 +1,10 @@
 <?php
+declare(strict_types=1);
 namespace monplugin\items\armor;
 use customiesdevs\customies\item\CustomiesItemFactory;
-use monplugin\items\CustomItem;
-use pocketmine\item\enchantment\Enchantment;
-use pocketmine\item\Item;
 use pocketmine\item\enchantment\EnchantmentInstance;
 use pocketmine\item\enchantment\VanillaEnchantments;
+use pocketmine\item\Item;
 
 
 class VibraniumArmorItem extends CustomItem{

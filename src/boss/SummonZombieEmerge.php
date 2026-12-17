@@ -1,5 +1,5 @@
 <?php
-
+declare(strict_types=1);
 namespace monplugin\boss;
 
 use pocketmine\block\BlockTypeIds;

@@ -1,7 +1,7 @@
 <?php
-
+declare(strict_types=1);
 namespace monplugin\healstick;
-use monplugin\items\CustomItem;
+use monplugin\items\armor\CustomItem;
 use pocketmine\item\Item;
 use pocketmine\item\VanillaItems;
 use pocketmine\player\Player;
